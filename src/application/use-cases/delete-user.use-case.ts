@@ -1,4 +1,4 @@
-import type { UserRepository } from "../domain/repositories/user.repository";
+import type { UserRepository } from "../../domain/repositories/user.repository";
 
 export class DeleteUserUseCase {
     constructor(private readonly userRepository: UserRepository) {}

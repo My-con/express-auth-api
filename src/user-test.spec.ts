@@ -20,7 +20,7 @@ describe('User API', () => {
 			.query({ email: 'john@example.com' });
 
 		expect(res.status).toBe(200);
-		expect(res.body.email.value).toBe('john@example.com');
+		expect(res.body.email).toBe('john@example.com');
 		expect(res.body.passwordHash).toBe(undefined);
 	});
 
@@ -46,17 +46,32 @@ describe('User API', () => {
 
 		expect(createRes.body.passwordHash).toBe(undefined);
 
-		const id = createRes.body.id;
-
 		const updateRes = await request(app).post('/user/update').send({
-			id,
+			id: createRes.body.id,
 			name: 'New Name',
 			email: 'new@example.com',
 		});
 
 		expect(updateRes.status).toBe(201);
-		expect(updateRes.body.name.value).toBe('New Name');
-		expect(updateRes.body.email.value).toBe('new@example.com');
-    expect(updateRes.body.passwordHash).toBe(undefined);
+		expect(updateRes.body.name).toBe('New Name');
+		expect(updateRes.body.email).toBe('new@example.com');
+    	expect(updateRes.body.passwordHash).toBe(undefined);
 	});
+
+	it ('Login and refresh token tests', async () => {
+		const loginRes = await request(app).post('/login').send({
+			email: 'new@example.com',
+			password: 'Abc12345!',
+		});
+
+		expect(loginRes.body.token).toBeDefined();
+		expect(loginRes.body.refreshToken).toBeDefined();
+
+		const refreshRes = await request(app).post('/refresh_token').send({
+			token: loginRes.body.refreshToken,
+		});
+
+		expect(refreshRes.body.token).toBeDefined();
+		expect(refreshRes.body.refreshToken).toBeDefined();
+	})
 });

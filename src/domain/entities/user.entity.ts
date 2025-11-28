@@ -7,7 +7,7 @@ export default class UserEntity {
 		public readonly id: string,
 		public name: Name,
 		public email: Email,
-		public passwordHash: string,
+		private passwordHash: string,
 		public isActive: boolean,
 		public readonly createdAt: Date,
 		public updatedAt: Date
@@ -33,6 +33,10 @@ export default class UserEntity {
 			.map(b => b.toString(16).padStart(2, '0'))
 			.join('');
     }
+
+	getPasswordHash(): string {
+		return this.passwordHash;
+	}
 
 	changeEmail(newEmail: string) {
 		this.email = Email.create(newEmail);

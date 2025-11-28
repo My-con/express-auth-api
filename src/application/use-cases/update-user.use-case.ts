@@ -1,5 +1,6 @@
-import type UserEntity from '../domain/entities/user.entitie';
-import type { UserRepository } from '../domain/repositories/user.repository';
+import { create } from 'domain';
+import type UserEntity from '../../domain/entities/user.entity';
+import type { UserRepository } from '../../domain/repositories/user.repository';
 
 export class UpdateUserUseCase {
 	constructor(private readonly userRepository: UserRepository) {}
@@ -7,7 +8,7 @@ export class UpdateUserUseCase {
 	async execute(
 		id: string,
 		update: { name: string; email: string }
-	): Promise<UserEntity> {
+	): Promise<any> {
 		const user = await this.userRepository.findById(id);
 
 		if (!user) {
@@ -26,7 +27,14 @@ export class UpdateUserUseCase {
         if (update.name) {
             user.changeName(update.name);
         }
-        
-		return await this.userRepository.update(user);
+		const updatedUser = await this.userRepository.update(user);
+		
+		return {
+			id: updatedUser.id,
+			name: updatedUser.name.getValue(),
+			email: updatedUser.email.getValue(),
+			createdAt: updatedUser.createdAt,
+			updatedAt: updatedUser.updatedAt,
+		}
 	}
 }
